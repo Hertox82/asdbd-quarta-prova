@@ -1,0 +1,132 @@
+{
+  "run_id": "20261126_203033_7fc99b0a",
+  "status": "COMPLETE",
+  "comparison": "PASS",
+  "started_at_utc": "2026-11-26T20:30:33.670231+00:00",
+  "finished_at_utc": "2026-11-26T20:35:17.817396+00:00",
+  "config": {
+    "duration_seconds": 240,
+    "rows_per_second": 50,
+    "trigger_seconds": 10,
+    "watermark_seconds": 120,
+    "live_seconds": 25,
+    "drain_timeout_seconds": 120
+  },
+  "versions": {
+    "spark": "3.5.8",
+    "python": "3.11.14",
+    "java": "17.0.17",
+    "hadoop_client": "3.3.4"
+  },
+  "paths": {
+    "hdfs": "hdfs://namenode:8020/lab/runs/20261126_203033_7fc99b0a",
+    "trips": "hdfs://namenode:8020/lab/runs/20261126_203033_7fc99b0a/trips",
+    "local": "results/20261126_203033_7fc99b0a",
+    "comparison": "hdfs://namenode:8020/lab/runs/20261126_203033_7fc99b0a/final/comparison",
+    "manifest_hdfs": "hdfs://namenode:8020/lab/runs/20261126_203033_7fc99b0a/manifest.json",
+    "progress_hdfs": "hdfs://namenode:8020/lab/runs/20261126_203033_7fc99b0a/progress.jsonl"
+  },
+  "target_trip_count": 12000,
+  "trip_count": 12000,
+  "generation_duration_seconds": 248.825,
+  "generation_started_at_utc": "2026-11-26T20:30:34.148857+00:00",
+  "archived_rows_observed": 12000,
+  "distinct_ids": 12000,
+  "first_trip_id": 0,
+  "last_trip_id": 11999,
+  "first_event_utc": "2026-11-26T20:30:37.219000+00:00",
+  "last_event_utc": "2026-11-26T20:34:37.199000+00:00",
+  "duplicate_ids": 0,
+  "generation_verified_at_utc": "2026-11-26T20:34:42.962612+00:00",
+  "input_rows": {
+    "generator": 12100,
+    "tumbling": 12000,
+    "sliding": 12000
+  },
+  "rate_rows_beyond_target": 100,
+  "rows_dropped_by_watermark": 0,
+  "checkpoints": {
+    "generator": {
+      "path": "hdfs://namenode:8020/lab/runs/20261126_203033_7fc99b0a/checkpoints/generator",
+      "active": false,
+      "commits_present": true
+    },
+    "tumbling": {
+      "path": "hdfs://namenode:8020/lab/runs/20261126_203033_7fc99b0a/checkpoints/tumbling",
+      "active": false,
+      "commits_present": true
+    },
+    "sliding": {
+      "path": "hdfs://namenode:8020/lab/runs/20261126_203033_7fc99b0a/checkpoints/sliding",
+      "active": false,
+      "commits_present": true
+    }
+  },
+  "streams_stopped_at_utc": "2026-11-26T20:35:10.080510+00:00",
+  "checks": {
+    "all_keys_match": true,
+    "target_trip_count": true,
+    "tumbling_trip_count": true,
+    "tumbling_shares": true,
+    "sliding_membership_count": true,
+    "no_duplicate_ids": true,
+    "no_watermark_drops": true
+  },
+  "differences": 0,
+  "comparison_rows": {
+    "tumbling": {
+      "PASS": 15
+    },
+    "sliding": {
+      "PASS": 36
+    }
+  },
+  "partial_windows": {
+    "tumbling": 2,
+    "sliding": 8
+  },
+  "category_counts": {
+    "HVFHV": 7200,
+    "Green": 1200,
+    "Yellow": 3600
+  },
+  "sliding_memberships": 48000,
+  "scenario_summary": [
+    {
+      "phase": 1,
+      "traffic_scenario": "NORMAL",
+      "trip_count": 3600,
+      "avg_distance_miles": 7.776275833333333,
+      "avg_duration_minutes": 26.344712962962962,
+      "avg_minutes_per_mile": 3.3878315954322558,
+      "avg_revenue_eur": 33.755694444444444,
+      "total_revenue_cents": 12152050,
+      "first_event_utc": "2026-11-26T20:30:37.219000+00:00",
+      "last_event_utc": "2026-11-26T20:31:49.199000+00:00"
+    },
+    {
+      "phase": 2,
+      "traffic_scenario": "HIGH_TRAFFIC",
+      "trip_count": 4800,
+      "avg_distance_miles": 4.250729583333333,
+      "avg_duration_minutes": 24.971600694444444,
+      "avg_minutes_per_mile": 5.8746622679446565,
+      "avg_revenue_eur": 24.891939583333333,
+      "total_revenue_cents": 11948131,
+      "first_event_utc": "2026-11-26T20:31:49.219000+00:00",
+      "last_event_utc": "2026-11-26T20:33:25.199000+00:00"
+    },
+    {
+      "phase": 3,
+      "traffic_scenario": "NORMAL",
+      "trip_count": 3600,
+      "avg_distance_miles": 7.735007777777778,
+      "avg_duration_minutes": 26.288777777777778,
+      "avg_minutes_per_mile": 3.39867502826615,
+      "avg_revenue_eur": 33.622258333333335,
+      "total_revenue_cents": 12104013,
+      "first_event_utc": "2026-11-26T20:33:25.219000+00:00",
+      "last_event_utc": "2026-11-26T20:34:37.199000+00:00"
+    }
+  ]
+}

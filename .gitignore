@@ -1,5 +1,5 @@
 /docs/
-/results/
+# /results/
 .ipynb_checkpoints/
 __pycache__/
 *.py[cod]

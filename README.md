@@ -6,7 +6,7 @@ Il laboratorio simula corse HVFHV, Yellow e Green dalla sorgente Spark `rate` e 
 
 - Docker Desktop avviato in modalità container Linux, con Docker Compose.
 - Un browser per JupyterLab.
-- Docker deve avere margine oltre i 6 GiB complessivi dei container. Il laboratorio è stato verificato con circa 7,58 GiB e 12 CPU logiche visibili a Docker. Spark usa `local[4]` e un driver da 2 GiB.
+- Docker deve avere margine oltre i 6 GiB complessivi dei container. Spark usa `local[4]` e un driver da 2 GiB.
 
 L’ambiente usa Python 3.11.14, PySpark 3.5.8 e Java 17.0.17. Il client Hadoop di Spark è 3.3.4, mentre NameNode e DataNode usano Hadoop 3.4.2.
 
