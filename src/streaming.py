@@ -11,6 +11,7 @@ from src.windows import sliding, start_updates, tumbling
 
 
 def drain(queries, timeout):
+    """Elabora i dati disponibili per tutti i lettori entro una scadenza comune."""
     results = Queue()
 
     def drain_query(query):
@@ -92,8 +93,8 @@ def run_streams(spark, config, on_update=None):
                 next_display = monotonic() + config.live_seconds
             sleep(0.5)
 
-        # The progress record is emitted after the sink commits. Check the
-        # committed Parquet itself before stopping the capped generator.
+        # Spark pubblica il progresso dopo il commit del sink. Prima di fermare
+        # il generatore, la sequenza degli ID viene verificata nel Parquet.
         trips = spark.read.parquet(paths.trips)
         manifest.update(archive_summary(trips))
         if not (
@@ -108,6 +109,7 @@ def run_streams(spark, config, on_update=None):
         charts.export_due(spark, progress, elapsed)
         queries["generator"].stop()
         save_manifest(paths, manifest)
+        # Dopo l'arresto del generatore, i lettori elaborano i file ancora disponibili.
         drain([queries["tumbling"], queries["sliding"]], config.drain_timeout_seconds)
         for name in ("tumbling", "sliding"):
             queries[name].stop()

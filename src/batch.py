@@ -46,6 +46,7 @@ def export_csv(frame, filename):
 
 
 def run_batch(spark, paths):
+    """Ricalcola le aggregazioni con Spark SQL sullo stesso archivio Parquet delle query streaming."""
     spark.read.parquet(paths.trips).createOrReplaceTempView("trips")
     batch = {"tumbling": spark.sql(TUMBLING_SQL), "sliding": spark.sql(SLIDING_SQL)}
     for name, frame in batch.items():

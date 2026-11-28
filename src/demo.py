@@ -54,6 +54,7 @@ def scenario_summary(trips, target_trip_count):
 
 
 def export_final_charts(paths):
+    """Genera i grafici finali dai CSV consolidati, riutilizzabili in modalità DEMO."""
     directory = paths.local / "charts"
     directory.mkdir(exist_ok=True)
     for filename, figure in final_figures(read_csv(paths, "streaming_tumbling"),

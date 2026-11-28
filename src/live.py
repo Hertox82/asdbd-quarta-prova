@@ -23,6 +23,7 @@ class ProgressLog:
         self.records = {}
 
     def capture(self, queries):
+        """Registra una sola volta ciascun micro-batch rilevante per query."""
         new = []
         for name, query in queries.items():
             for progress in query.recentProgress:
@@ -83,6 +84,7 @@ class StreamingCharts:
         return [row for _, row in sorted(self.latest[name].items())]
 
     def refresh(self, spark, progress, name):
+        """Carica nella vista provvisoria gli snapshot dei nuovi micro-batch con righe in ingresso."""
         batches = {r["batch_id"] for r in progress.for_query(name) if r["input_rows"]} - self.loaded[name]
         if batches:
             files = [f"{self.paths.snapshots(name)}/batch_id={batch}" for batch in sorted(batches)]
@@ -101,6 +103,8 @@ class StreamingCharts:
             batch = max((r["batch_id"] for r in rows), default=None)
             latest_trigger = next((r["trigger_at_utc"] for r in progress.for_query(name)
                                    if r["batch_id"] == batch), None)
+            # L'esportazione si ripete solo se cambiano i dati delle serie,
+            # anche quando un nuovo micro-batch aggiorna i metadati.
             signature = [{k: v for k, v in row.items() if k not in ("batch_id", "processed_at_utc")} for row in rows]
             now = utc_now()
             seconds = elapsed()
@@ -210,6 +214,7 @@ def _draw_chart(axis, name, index, rows):
         for vehicle, color in CATEGORY_COLORS.items():
             values = {row[time_key]: float(row[metric]) for row in rows if row["vehicle_type"] == vehicle}
             if values:
+                # I NaN interrompono la linea dove manca una finestra per la categoria.
                 axis.plot(x, [values.get(end, float("nan")) for end in times], ".-", color=color, label=vehicle)
         axis.margins(y=0.16)
     axis.legend(loc="best")

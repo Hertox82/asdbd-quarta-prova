@@ -20,6 +20,7 @@ METRICS = {
 
 
 def latest_updates(spark, paths, name):
+    """Seleziona la revisione con ID di micro-batch più alto per ogni chiave."""
     keys = WINDOW_KEYS if name == "tumbling" else KEYS
     revisions = Window.partitionBy(*keys).orderBy(F.col("batch_id").desc())
     return (
@@ -30,6 +31,7 @@ def latest_updates(spark, paths, name):
 
 
 def tumbling_long(frame):
+    """Espande ogni finestra in una riga per categoria per uniformare le chiavi di confronto."""
     categories = [
         F.struct(
             F.lit(vehicle).alias("vehicle_type"),
@@ -44,12 +46,14 @@ def tumbling_long(frame):
 
 
 def compare_windows(name, stream, batch):
+    """Restituisce un esito per chiave con confronto esatto degli interi e tolleranza sui rapporti."""
     if name == "tumbling":
         stream, batch = tumbling_long(stream), tumbling_long(batch)
     exact, approximate = METRICS[name]
     fields = (*exact, *approximate)
     left = stream.select(*KEYS, *fields, F.lit(True).alias("present")).alias("s")
     right = batch.select(*KEYS, *fields, F.lit(True).alias("present")).alias("b")
+    # Il full outer join conserva anche le chiavi presenti su un solo lato.
     joined = left.join(right, list(KEYS), "full_outer")
     checks = {}
     for field in exact:

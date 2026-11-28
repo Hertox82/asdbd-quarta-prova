@@ -52,6 +52,8 @@ class LabConfig:
 
 @dataclass(frozen=True)
 class RunPaths:
+    """Raggruppa i percorsi HDFS e locali sotto lo stesso identificativo di esecuzione."""
+
     run_id: str
 
     def __post_init__(self):

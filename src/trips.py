@@ -12,22 +12,26 @@ TRIP_SCHEMA = """
 
 
 def traffic_phase(trip_id, target_trip_count):
+    """Assegna la fase in base alla posizione dell'ID nella sequenza prevista."""
     return (F.when(trip_id < 3 * target_trip_count // 10, 1)
             .when(trip_id < 7 * target_trip_count // 10, 2).otherwise(3))
 
 
 def make_trips(source, target_trip_count=None):
+    """Deriva gli attributi dal contatore `value` di Spark `rate` e usa `timestamp` come event time."""
     if target_trip_count is None:
         target_trip_count = LabConfig().target_trip_count
     value = F.col("value")
     block = F.expr("value DIV 10")
     offset = F.pmod(value, F.lit(10))
-    # The coprime factors permute all ten positions within each block.
+    # I fattori coprimi con 10 e lo spostamento ricavato dall'hash producono una
+    # permutazione riproducibile per blocco e mantengono il rapporto 6:3:1.
     factor_index = (F.pmod(F.xxhash64(block, F.lit(53)), F.lit(4)) + 1).cast("int")
     factor = F.element_at(F.array(F.lit(1), F.lit(3), F.lit(7), F.lit(9)), factor_index)
     shift = F.pmod(F.xxhash64(block, F.lit(79)), F.lit(10))
     bucket = F.pmod(factor * offset + shift, F.lit(10))
     high_traffic = traffic_phase(value, target_trip_count) == 2
+    # La fase centrale riduce la distanza massima e aumenta la durata di base.
     scenario = F.when(high_traffic, "HIGH_TRAFFIC").otherwise("NORMAL")
     distance_range = F.when(high_traffic, 7_501).otherwise(14_501)
     distance = 500 + F.pmod(F.xxhash64(value, F.lit(17)), distance_range)
@@ -52,6 +56,8 @@ def make_trips(source, target_trip_count=None):
         .drop("jitter", "base_duration")
     )
     vehicle = F.col("vehicle_type")
+    # Millesimi di miglio e secondi consentono di arrotondare le componenti
+    # della tariffa al centesimo con aritmetica intera.
     return (
         trips.withColumn("base", F.when(vehicle == "HVFHV", 350).when(vehicle == "Yellow", 300).otherwise(275))
         .withColumn("per_mile", F.when(vehicle == "HVFHV", 225).when(vehicle == "Yellow", 250).otherwise(235))
@@ -84,6 +90,7 @@ def prepare_archive(spark, paths):
 
 
 def start_generator(spark, config, paths):
+    """Avvia la scrittura su HDFS delle corse con ID inferiori al limite configurato."""
     source = rate_source(spark, config).where(F.col("value") < config.target_trip_count)
     return (
         make_trips(source, config.target_trip_count).coalesce(1)
